@@ -1,0 +1,47 @@
+---
+title: A state-space model for volleyball rallies
+---
+
+## Observation model
+
+In a match on day $t$, team $i$'s latent log-odds effects are $\theta_{it}+\delta_{it}$ in serve-receive and $\theta_{it}-\delta_{it}$ on serve. Let $p_{ij}$ be the probability that $i$ wins a rally on $j$'s serve. Then
+
+$$
+\operatorname{logit}(p_{ij})
+= \mu + \theta_{it} - \theta_{jt} + \delta_{it}+\delta_{jt} + H_i h_i - H_j h_j.
+$$
+
+Here $\mu$ is the baseline sideout log-odds and $H_i$ indicates whether $i$ hosts the match. Following [Glickman and Stern (2005)](https://doi.org/10.1137/1.9780898718386.ch5), each team has a time-invariant home advantage $h_i$.
+
+For each match and serving team $j$, let $n_{ij}$ count serves and $y_{ij}$ count sideouts by $i$, including service errors. The Bernoulli likelihood factor is
+
+$$
+p_{ij}^{y_{ij}}(1-p_{ij})^{n_{ij}-y_{ij}}.
+$$
+
+## State model
+
+Let $t_i$ be team $i$'s first day. Each step spans one calendar day within a season ($k=d$) or one offseason ($k=o$). For $x\in\{\theta,\delta\}$,
+
+$$
+\begin{aligned}
+x_{i,t_i} &\sim \mathcal N(0,\sigma_x^2), \\
+x_{it}\mid x_{i,t-1} &\sim \mathcal N\!\left(
+\rho_{x,k}x_{i,t-1}, (1-\rho_{x,k}^2)\sigma_x^2\right).
+\end{aligned}
+$$
+
+Conditional on the parameters, all initial states and innovations are independent.
+
+## Priors
+
+The priors are independent except where conditioning is shown. $\mathcal N^+$ denotes a normal distribution restricted to positive values.
+
+$$
+\begin{aligned}
+\mu &\sim \mathcal N(0.4,0.2^2), & h_i\mid\mu_h,\sigma_h &\sim \mathcal N(\mu_h,\sigma_h^2), \\
+\mu_h &\sim \mathcal N(0,0.05^2), & \sigma_h &\sim \mathcal N^+(0,0.05^2), \\
+\sigma_\theta &\sim \mathcal N^+(0,0.15^2), & \sigma_\delta\mid\sigma_\theta &\sim \mathcal N^+(0,\sigma_\theta^2/4), \\
+\rho_{x,d} &\sim \operatorname{Beta}(90,1), & \rho_{x,o} &\sim \operatorname{Beta}(2,2).
+\end{aligned}
+$$
