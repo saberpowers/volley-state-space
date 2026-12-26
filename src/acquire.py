@@ -45,3 +45,16 @@ def calculate_serve_stats(points: pl.DataFrame, sideouts: pl.DataFrame) -> pl.Da
             "home_serves_total", "home_serve_points", "away_serves_total", "away_serve_points",
         )
     )
+
+
+def prepare_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
+    return (
+        schedule
+        .filter(pl.col("game_type") != "all-star")
+        .with_columns(
+            date=pl.col("start_time_utc").dt.convert_time_zone("America/New_York").dt.date(),
+            home="home_team_id",
+            away="away_team_id",
+        )
+        .select("match_id", "season", "date", "home", "away", "is_neutral_site")
+    )
