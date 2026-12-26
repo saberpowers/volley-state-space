@@ -44,7 +44,7 @@ Supply a CSV file with one row per match.
 | `date` | Date | Match date (`YYYY-MM-DD`) |
 | `home` | String | Home team identifier |
 | `away` | String | Away team identifier |
-| `is_neutral` | Boolean | `true` for a neutral venue, `false` otherwise |
+| `is_neutral_site` | Boolean | `true` for a neutral venue, `false` otherwise |
 | `home_serves_total` | Integer | Total serves by the home team |
 | `home_serve_points` | Integer | Points won by the home team on serve |
 | `away_serves_total` | Integer | Total serves by the away team |
@@ -53,7 +53,7 @@ Supply a CSV file with one row per match.
 Use consistent team identifiers across seasons. Include service errors in serve totals. For upcoming matches, leave the four service statistics blank.
 
 ```csv
-match_id,season,date,home,away,is_neutral,home_serves_total,home_serve_points,away_serves_total,away_serve_points
+match_id,season,date,home,away,is_neutral_site,home_serves_total,home_serve_points,away_serves_total,away_serve_points
 1,2026,2026-01-10,A,B,false,74,30,63,18
 2,2026,2026-01-18,A,D,true,,,,
 ```
