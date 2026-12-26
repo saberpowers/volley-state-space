@@ -58,3 +58,18 @@ def prepare_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
         )
         .select("match_id", "season", "date", "home", "away", "is_neutral_site")
     )
+
+
+def prepare_matches(schedule: pl.DataFrame, serve_stats: pl.DataFrame) -> pl.DataFrame:
+    matches = (
+        schedule
+        .join(serve_stats, on=["season", "match_id"], how="left", validate="m:1")
+        .with_columns(
+            pl.col("match_id").fill_null(pl.concat_str("date", "home", "away", separator="_"))
+        )
+    )
+
+    if matches["match_id"].null_count() or matches["match_id"].n_unique() != matches.height:
+        raise ValueError("Each match must have a unique, non-null ID.")
+
+    return matches
