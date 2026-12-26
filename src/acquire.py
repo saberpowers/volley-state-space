@@ -1,3 +1,6 @@
+import argparse
+from pathlib import Path
+
 import polars as pl
 from pyvolleydata import load_pbp, load_schedule, load_sets
 
@@ -83,3 +86,18 @@ def acquire(league: str) -> pl.DataFrame:
 
     serve_stats = calculate_serve_stats(points=count_points(sets), sideouts=count_sideouts(pbp))
     return prepare_matches(schedule=prepare_schedule(schedule), serve_stats=serve_stats)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--league", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+
+    matches = acquire(league=args.league)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    matches.write_csv(args.output)
+
+
+if __name__ == "__main__":
+    main()
