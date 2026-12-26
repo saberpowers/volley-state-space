@@ -2,4 +2,7 @@
 name = "volley-state-space"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "polars>=2.2.0",
+    "pyvolleydata>=2.0.0",
+]
