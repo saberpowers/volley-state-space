@@ -1,7 +1,9 @@
 # Collaboration guidelines
 
 - Keep code and documentation minimal. Limit each diff to the requested change so it's easy to review.
+- Follow PEP 8 for Python code.
 - Use Polars for tabular data processing.
+- In multiline Polars DataFrame chains, put the input on its own line and start each method on a new line with the dots aligned.
 - Prefix logical variables with `is_`.
 - In Quarto documents, keep each prose paragraph on one source line. Equations may span lines for readability.
 - Discuss design decisions in chat before implementation. Reserve Plan mode for larger architectural decisions.
