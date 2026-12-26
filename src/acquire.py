@@ -1,4 +1,5 @@
 import polars as pl
+from pyvolleydata import load_pbp, load_schedule, load_sets
 
 
 def count_sideouts(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -73,3 +74,12 @@ def prepare_matches(schedule: pl.DataFrame, serve_stats: pl.DataFrame) -> pl.Dat
         raise ValueError("Each match must have a unique, non-null ID.")
 
     return matches
+
+
+def acquire(league: str) -> pl.DataFrame:
+    schedule = pl.from_pandas(load_schedule(league))
+    sets = pl.from_pandas(load_sets(league))
+    pbp = pl.from_pandas(load_pbp(league))
+
+    serve_stats = calculate_serve_stats(points=count_points(sets), sideouts=count_sideouts(pbp))
+    return prepare_matches(schedule=prepare_schedule(schedule), serve_stats=serve_stats)
