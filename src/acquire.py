@@ -22,15 +22,26 @@ def count_points(sets: pl.DataFrame) -> pl.DataFrame:
         sets
         .group_by("season", "match_id")
         .agg(
-            home_points=(
-                pl.col("points_scored")
-                .filter(team_involved="home")
-                .sum()
-            ),
-            away_points=(
-                pl.col("points_scored")
-                .filter(team_involved="away")
-                .sum()
-            ),
+            home_points=pl.col("points_scored").filter(team_involved="home").sum(),
+            away_points=pl.col("points_scored").filter(team_involved="away").sum(),
+        )
+    )
+
+
+def calculate_serve_stats(points: pl.DataFrame, sideouts: pl.DataFrame) -> pl.DataFrame:
+    return (
+        points
+        .join(sideouts, on=["season", "match_id"], how="left", validate="1:1")
+        .with_columns(
+            home_serve_points=pl.col("home_points") - pl.col("home_sideouts"),
+            away_serve_points=pl.col("away_points") - pl.col("away_sideouts"),
+        )
+        .with_columns(
+            home_serves_total=pl.col("home_serve_points") + pl.col("away_sideouts"),
+            away_serves_total=pl.col("away_serve_points") + pl.col("home_sideouts"),
+        )
+        .select(
+            "season", "match_id",
+            "home_serves_total", "home_serve_points", "away_serves_total", "away_serve_points",
         )
     )
