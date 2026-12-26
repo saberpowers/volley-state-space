@@ -51,7 +51,7 @@ def calculate_serve_stats(points: pl.DataFrame, sideouts: pl.DataFrame) -> pl.Da
     )
 
 
-def prepare_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
+def transform_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
     return (
         schedule
         .filter(pl.col("game_type") != "all-star")
@@ -64,7 +64,7 @@ def prepare_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def prepare_matches(schedule: pl.DataFrame, serve_stats: pl.DataFrame) -> pl.DataFrame:
+def transform_matches(schedule: pl.DataFrame, serve_stats: pl.DataFrame) -> pl.DataFrame:
     matches = (
         schedule
         .join(serve_stats, on=["season", "match_id"], how="left", validate="m:1")
@@ -79,13 +79,13 @@ def prepare_matches(schedule: pl.DataFrame, serve_stats: pl.DataFrame) -> pl.Dat
     return matches
 
 
-def acquire(league: str) -> pl.DataFrame:
+def build_matches(league: str) -> pl.DataFrame:
     schedule = pl.from_pandas(load_schedule(league))
     sets = pl.from_pandas(load_sets(league))
     pbp = pl.from_pandas(load_pbp(league))
 
     serve_stats = calculate_serve_stats(points=count_points(sets), sideouts=count_sideouts(pbp))
-    return prepare_matches(schedule=prepare_schedule(schedule), serve_stats=serve_stats)
+    return transform_matches(schedule=transform_schedule(schedule), serve_stats=serve_stats)
 
 
 def main() -> None:
@@ -94,7 +94,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
-    matches = acquire(league=args.league)
+    matches = build_matches(league=args.league)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     matches.write_csv(args.output)
 
