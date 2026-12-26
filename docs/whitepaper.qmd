@@ -1,5 +1,5 @@
 ---
-title: A state-space model for volleyball rallies
+title: A state-space model for volleyball side-out and serve-point rates
 ---
 
 ## Observation model
@@ -11,9 +11,9 @@ $$
 = \mu + \theta_{it} - \theta_{jt} + \delta_{it}+\delta_{jt} + H_i h_i - H_j h_j.
 $$
 
-Here $\mu$ is the baseline sideout log-odds and $H_i$ indicates whether $i$ hosts the match. Following [Glickman and Stern (2005)](https://doi.org/10.1137/1.9780898718386.ch5), each team has a time-invariant home advantage $h_i$.
+Here $\mu$ is the baseline side-out log-odds and $H_i$ indicates whether $i$ hosts the match. Following [Glickman and Stern (2005)](https://doi.org/10.1137/1.9780898718386.ch5), each team has a time-invariant home advantage $h_i$.
 
-For each match and serving team $j$, let $n_{ij}$ count serves and $y_{ij}$ count sideouts by $i$, including service errors. The Bernoulli likelihood factor is
+For each match and serving team $j$, let $n_{ij}$ count serves and $y_{ij}$ count side-outs by $i$, including service errors. The Bernoulli likelihood factor is
 
 $$
 p_{ij}^{y_{ij}}(1-p_{ij})^{n_{ij}-y_{ij}}.
