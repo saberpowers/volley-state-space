@@ -27,7 +27,7 @@ uv sync --locked
 To download data for all available Major League Volleyball (MLV) seasons and build `match.csv`, run
 
 ```bash
-uv run python src/etl.py --league mlv --output input/mlv/match.csv
+uv run python src/acquire_data.py --league mlv --output input/mlv/match.csv
 ```
 
 Analogous commands should work for League One Volleyball (`lovb`) and Athletes Unlimited Pro Volleyball ('aupvb').
