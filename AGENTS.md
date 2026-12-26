@@ -1,7 +1,7 @@
 # Collaboration guidelines
 
 - Keep code and documentation minimal. Limit each diff to the requested change so it's easy to review.
-- Follow PEP 8 for Python code.
+- Follow PEP 8 for Python code, with a maximum line length of 99 characters.
 - Use Polars for tabular data processing.
 - In multiline Polars DataFrame chains, put the input on its own line and start each method on a new line with the dots aligned.
 - Prefix logical variables with `is_`.
