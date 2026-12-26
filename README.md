@@ -22,6 +22,16 @@ Install [uv](https://docs.astral.sh/uv/) and clone this repository. From the rep
 uv sync --locked
 ```
 
+## Acquiring data
+
+To download data for all available Major League Volleyball (MLV) seasons and build `match.csv`, run
+
+```bash
+uv run python src/etl.py --league mlv --output input/mlv/match.csv
+```
+
+Analogous commands should work for League One Volleyball (`lovb`) and Athletes Unlimited Pro Volleyball ('aupvb').
+
 ## Reproducing results
 
 To reproduce an MLV release, check out its Git tag and save the release's `match.csv` as `input/mlv/match.csv`. From the repository root, run
