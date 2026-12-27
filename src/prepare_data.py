@@ -1,6 +1,14 @@
+from dataclasses import dataclass
 from pathlib import Path
 
 import polars as pl
+
+
+@dataclass
+class ModelData:
+    team_ids: list[str]
+    is_offseason: list[bool]
+    matches: pl.DataFrame
 
 
 def read_matches(path: Path) -> pl.DataFrame:
