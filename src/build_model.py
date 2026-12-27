@@ -48,4 +48,13 @@ def build_model(data: ModelData) -> pm.Model:
         pm.Beta("rho_theta_between", alpha=2, beta=2)
         pm.Beta("rho_delta_between", alpha=2, beta=2)
 
+        for skill in ("theta", "delta"):
+            build_states(
+                name=skill,
+                sigma=model[f"sigma_{skill}"],
+                rho_within=model[f"rho_{skill}_within"],
+                rho_between=model[f"rho_{skill}_between"],
+                is_offseason=data.is_offseason,
+            )
+
     return model
