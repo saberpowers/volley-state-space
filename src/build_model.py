@@ -1,6 +1,29 @@
 import pymc as pm
+import pytensor
+import pytensor.tensor as pt
 
 from prepare_data import ModelData
+
+
+def build_states(
+    name: str,
+    sigma: pt.TensorVariable,
+    rho_within: pt.TensorVariable,
+    rho_between: pt.TensorVariable,
+    is_offseason: list[bool],
+) -> pt.TensorVariable:
+    dims = ("team", "week")
+    z = pm.Normal(f"{name}_z", dims=dims)
+    rho = pt.where(is_offseason, rho_between, rho_within)
+    rho = pt.concatenate([[0.0], rho])
+
+    states = pytensor.scan(
+        fn=lambda r, noise, previous: r * previous + pt.sqrt(1 - r**2) * noise,
+        sequences=[rho, z.T],
+        outputs_info=pt.zeros_like(z[:, 0]),
+        return_updates=False,
+    )
+    return pm.Deterministic(name, sigma * states.T, dims=dims)
 
 
 def build_model(data: ModelData) -> pm.Model:
