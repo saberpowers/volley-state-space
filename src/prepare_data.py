@@ -19,3 +19,27 @@ def read_matches(path: Path) -> pl.DataFrame:
             "away_serve_points": pl.Int64,
         },
     )
+
+
+def validate_matches(matches: pl.DataFrame) -> pl.DataFrame:
+    if matches["match_id"].null_count() or matches["match_id"].n_unique() != matches.height:
+        raise ValueError("Each match must have a unique, non-null ID.")
+
+    serve_stats = pl.col(
+        "home_serves_total", "home_serve_points", "away_serves_total", "away_serve_points"
+    )
+    is_complete = pl.all_horizontal(serve_stats.is_not_null())
+    is_upcoming = pl.all_horizontal(serve_stats.is_null())
+
+    incomplete = matches.filter(~is_complete & ~is_upcoming)
+    if not incomplete.is_empty():
+        raise ValueError(f"Match {incomplete['match_id'][0]} has incomplete service statistics.")
+
+    for side in ("home", "away"):
+        points = pl.col(f"{side}_serve_points")
+        total = pl.col(f"{side}_serves_total")
+        invalid = matches.filter(is_complete & ~points.is_between(0, total))
+        if not invalid.is_empty():
+            raise ValueError(f"Match {invalid['match_id'][0]} has invalid {side} serve counts.")
+
+    return matches.with_columns(is_complete=is_complete)
