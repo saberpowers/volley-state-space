@@ -53,3 +53,26 @@ def index_teams(matches: pl.DataFrame) -> tuple[pl.DataFrame, list[str]]:
         away_idx=team_ids.search_sorted(matches["away"]),
     )
     return matches, team_ids.to_list()
+
+
+def index_weeks(matches: pl.DataFrame) -> tuple[pl.DataFrame, list[bool]]:
+    # Identify the Monday which starts the week of each match
+    matches = matches.with_columns(week_start=pl.col("date").dt.truncate("1w"))
+    weeks = (
+        matches
+        .sort("date")
+        .group_by("season", maintain_order=True)
+        .agg(week_start=pl.date_ranges(pl.min("week_start"), pl.max("week_start"), interval="1w"))
+        .explode("week_start")
+        .with_row_index("week_idx")
+    )
+
+    matches = (
+        matches
+        .join(weeks, on=["season", "week_start"], how="left", maintain_order="left")
+        .drop("week_start")
+    )
+    seasons = weeks["season"]
+    is_offseason = (seasons[:-1] != seasons[1:]).to_list()
+
+    return matches, is_offseason
