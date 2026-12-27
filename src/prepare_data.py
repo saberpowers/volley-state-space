@@ -43,3 +43,13 @@ def validate_matches(matches: pl.DataFrame) -> pl.DataFrame:
             raise ValueError(f"Match {invalid['match_id'][0]} has invalid {side} serve counts.")
 
     return matches.with_columns(is_complete=is_complete)
+
+
+def index_teams(matches: pl.DataFrame) -> tuple[pl.DataFrame, list[str]]:
+    team_ids = pl.concat([matches["home"], matches["away"]]).unique().sort()
+
+    matches = matches.with_columns(
+        home_idx=team_ids.search_sorted(matches["home"]),
+        away_idx=team_ids.search_sorted(matches["away"]),
+    )
+    return matches, team_ids.to_list()
