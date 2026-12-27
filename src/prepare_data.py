@@ -33,6 +33,11 @@ def validate_matches(matches: pl.DataFrame) -> pl.DataFrame:
     if matches["match_id"].null_count() or matches["match_id"].n_unique() != matches.height:
         raise ValueError("Each match must have a unique, non-null ID.")
 
+    for column in ("season", "date", "home", "away", "is_neutral_site"):
+        if matches[column].null_count():
+            match_id = matches.filter(pl.col(column).is_null())["match_id"][0]
+            raise ValueError(f"Match {match_id} is missing {column}.")
+
     serve_stats = pl.col(
         "home_serves_total", "home_serve_points", "away_serves_total", "away_serve_points"
     )
