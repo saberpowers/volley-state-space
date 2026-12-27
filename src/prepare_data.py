@@ -84,3 +84,19 @@ def index_weeks(matches: pl.DataFrame) -> tuple[pl.DataFrame, list[bool]]:
     is_offseason = (seasons[:-1] != seasons[1:]).to_list()
 
     return matches, is_offseason
+
+
+def prepare_data(path: Path) -> ModelData:
+    matches = read_matches(path)
+    matches = validate_matches(matches)
+    matches, team_ids = index_teams(matches)
+
+    matches = matches.filter(pl.col("is_complete"))
+    matches, is_offseason = index_weeks(matches)
+
+    matches = matches.select(
+        "week_idx", "home_idx", "away_idx", "is_neutral_site",
+        "home_serves_total", "home_serve_points", "away_serves_total", "away_serve_points",
+    )
+
+    return ModelData(team_ids=team_ids, is_offseason=is_offseason, matches=matches)
