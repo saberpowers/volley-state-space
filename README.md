@@ -2,11 +2,11 @@
 
 A Bayesian state-space model for predicting volleyball match outcomes.
 
-> **Under construction.** This README describes the planned workflow. The commands and daily predictions are not yet available.
+> **Under construction.** This README describes the planned workflow. The commands and weekly predictions are not yet available.
 
-## Daily predictions
+## Weekly predictions
 
-Predictions for all upcoming matches are updated daily and published as GitHub releases. Each release includes three CSV files.
+Predictions for all upcoming matches are updated weekly and published as GitHub releases. Each release includes three CSV files.
 
 - **`match.csv`** — The match results and schedule used to fit the model and generate these predictions.
 - **`prediction_match.csv`** — The probability of each possible match score (3–0, 3–1, 3–2, 2–3, 1–3, 0–3), from the home team's perspective.
