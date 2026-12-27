@@ -17,4 +17,12 @@ def build_model(data: ModelData) -> pm.Model:
         sigma_h = pm.HalfNormal("sigma_h", sigma=0.05)
         pm.Normal("h", mu=mu_h, sigma=sigma_h, dims="team")
 
+        sigma_theta = pm.HalfNormal("sigma_theta", sigma=0.15)
+        pm.HalfNormal("sigma_delta", sigma=sigma_theta / 2)
+
+        pm.Beta("rho_theta_within", alpha=10, beta=1)
+        pm.Beta("rho_delta_within", alpha=10, beta=1)
+        pm.Beta("rho_theta_between", alpha=2, beta=2)
+        pm.Beta("rho_delta_between", alpha=2, beta=2)
+
     return model
