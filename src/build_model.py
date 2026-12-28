@@ -1,3 +1,4 @@
+import polars as pl
 import pymc as pm
 import pytensor
 import pytensor.tensor as pt
@@ -5,13 +6,14 @@ import pytensor.tensor as pt
 from prepare_data import ModelData
 
 
-def build_states(
+def define_state_prior(
     name: str,
     sigma: pt.TensorVariable,
-    rho_within: pt.TensorVariable,
-    rho_between: pt.TensorVariable,
     is_offseason: list[bool],
 ) -> pt.TensorVariable:
+    rho_within = pm.Beta(f"rho_{name}_within", alpha=10, beta=1)
+    rho_between = pm.Beta(f"rho_{name}_between", alpha=2, beta=2)
+
     dims = ("team", "week")
     z = pm.Normal(f"{name}_z", dims=dims)
     rho = pt.where(is_offseason, rho_between, rho_within)
@@ -26,6 +28,36 @@ def build_states(
     return pm.Deterministic(name, sigma * states.T, dims=dims)
 
 
+def define_likelihood(
+    matches: pl.DataFrame,
+    mu: pt.TensorVariable,
+    h: pt.TensorVariable,
+    theta: pt.TensorVariable,
+    delta: pt.TensorVariable,
+) -> None:
+    home_idx = matches["home_idx"].to_numpy()
+    away_idx = matches["away_idx"].to_numpy()
+    week_idx = matches["week_idx"].to_numpy()
+    is_neutral_site = matches["is_neutral_site"].to_numpy()
+
+    home_advantage = pt.where(is_neutral_site, 0, h[home_idx])
+
+    baseline = mu + delta[home_idx, week_idx] + delta[away_idx, week_idx]
+    advantage = theta[home_idx, week_idx] - theta[away_idx, week_idx] + home_advantage
+
+    home_serve_logit = -baseline + advantage
+    away_serve_logit = -baseline - advantage
+
+    for side, serve_logit in (("home", home_serve_logit), ("away", away_serve_logit)):
+        pm.Binomial(
+            f"{side}_serve_points",
+            n=matches[f"{side}_serves_total"].to_numpy(),
+            logit_p=serve_logit,
+            observed=matches[f"{side}_serve_points"].to_numpy(),
+            dims="match",
+        )
+
+
 def build_model(data: ModelData) -> pm.Model:
     coords = {
         "team": data.team_ids,
@@ -34,27 +66,18 @@ def build_model(data: ModelData) -> pm.Model:
     }
 
     with pm.Model(coords=coords) as model:
-        pm.Normal("mu", mu=0.4, sigma=0.2)
+        mu = pm.Normal("mu", mu=0.4, sigma=0.2)
 
         mu_h = pm.Normal("mu_h", mu=0, sigma=0.05)
         sigma_h = pm.HalfNormal("sigma_h", sigma=0.05)
-        pm.Normal("h", mu=mu_h, sigma=sigma_h, dims="team")
+        h = pm.Normal("h", mu=mu_h, sigma=sigma_h, dims="team")
 
         sigma_theta = pm.HalfNormal("sigma_theta", sigma=0.15)
-        pm.HalfNormal("sigma_delta", sigma=sigma_theta / 2)
+        sigma_delta = pm.HalfNormal("sigma_delta", sigma=sigma_theta / 2)
 
-        pm.Beta("rho_theta_within", alpha=10, beta=1)
-        pm.Beta("rho_delta_within", alpha=10, beta=1)
-        pm.Beta("rho_theta_between", alpha=2, beta=2)
-        pm.Beta("rho_delta_between", alpha=2, beta=2)
+        theta = define_state_prior(name="theta", sigma=sigma_theta, is_offseason=data.is_offseason)
+        delta = define_state_prior(name="delta", sigma=sigma_delta, is_offseason=data.is_offseason)
 
-        for skill in ("theta", "delta"):
-            build_states(
-                name=skill,
-                sigma=model[f"sigma_{skill}"],
-                rho_within=model[f"rho_{skill}_within"],
-                rho_between=model[f"rho_{skill}_between"],
-                is_offseason=data.is_offseason,
-            )
+        define_likelihood(matches=data.matches, mu=mu, h=h, theta=theta, delta=delta)
 
     return model
