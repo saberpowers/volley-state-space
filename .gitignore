@@ -1,4 +1,5 @@
 *.html
 *_files
 input/
+output/
 __pycache__/
