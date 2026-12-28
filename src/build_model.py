@@ -70,7 +70,8 @@ def build_model(data: ModelData) -> pm.Model:
 
         mu_h = pm.Normal("mu_h", mu=0, sigma=0.05)
         sigma_h = pm.HalfNormal("sigma_h", sigma=0.05)
-        h = pm.Normal("h", mu=mu_h, sigma=sigma_h, dims="team")
+        h_z = pm.Normal("h_z", dims="team")
+        h = pm.Deterministic("h", mu_h + sigma_h * h_z, dims="team")
 
         sigma_theta = pm.HalfNormal("sigma_theta", sigma=0.15)
         sigma_delta = pm.HalfNormal("sigma_delta", sigma=sigma_theta / 2)
