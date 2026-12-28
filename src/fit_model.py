@@ -8,7 +8,7 @@ from build_model import build_model
 from prepare_data import ModelData, prepare_data
 
 
-def fit(data: ModelData) -> xr.DataTree:
+def fit_model(data: ModelData) -> xr.DataTree:
     with build_model(data):
         return pm.sample(
             draws=1_000,
@@ -42,7 +42,7 @@ def main() -> None:
     args = parser.parse_args()
 
     data = prepare_data(args.input)
-    result = fit(data)
+    result = fit_model(data)
 
     args.output.mkdir(parents=True, exist_ok=True)
     save_posterior(result=result, data=data, path=args.output / "posterior.nc")
