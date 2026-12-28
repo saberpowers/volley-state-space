@@ -1,10 +1,11 @@
+import argparse
 from pathlib import Path
 
 import pymc as pm
 import xarray as xr
 
 from build_model import build_model
-from prepare_data import ModelData
+from prepare_data import ModelData, prepare_data
 
 
 def fit(data: ModelData) -> xr.DataTree:
@@ -32,3 +33,20 @@ def save_posterior(result: xr.DataTree, data: ModelData, path: Path) -> None:
         "last_week_start": data.last_week_start.isoformat(),
     }
     posterior.to_netcdf(path)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+
+    data = prepare_data(args.input)
+    result = fit(data)
+
+    args.output.mkdir(parents=True, exist_ok=True)
+    save_posterior(result=result, data=data, path=args.output / "posterior.nc")
+
+
+if __name__ == "__main__":
+    main()
