@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pymc as pm
 import xarray as xr
 
@@ -15,3 +17,18 @@ def fit(data: ModelData) -> xr.DataTree:
             random_seed=317,
             progressbar=False,
         )
+
+
+def save_posterior(result: xr.DataTree, data: ModelData, path: Path) -> None:
+    variables = [
+        "mu", "h", "theta", "delta",
+        "sigma_theta", "sigma_delta",
+        "rho_theta_within", "rho_theta_between",
+        "rho_delta_within", "rho_delta_between",
+    ]
+    posterior = result.posterior.to_dataset()[variables].isel(week=-1, drop=True)
+    posterior.attrs = {
+        "last_season": data.last_season,
+        "last_week_start": data.last_week_start.isoformat(),
+    }
+    posterior.to_netcdf(path)
