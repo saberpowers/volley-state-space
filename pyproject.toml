@@ -5,5 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "polars>=2.2.0",
     "pymc>=6.5.1",
+    "pytensor>=3.4.1",
     "pyvolleydata>=2.0.0",
+    "xarray>=2026.12.0",
 ]
