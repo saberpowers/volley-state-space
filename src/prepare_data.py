@@ -100,6 +100,9 @@ def prepare_data(path: Path) -> ModelData:
     matches, team_ids = index_teams(matches)
 
     matches = matches.filter(pl.col("is_complete"))
+    if matches.is_empty():
+        raise ValueError("At least one completed match is required.")
+
     matches, is_offseason, last_season, last_week_start = index_weeks(matches)
 
     matches = matches.select(
