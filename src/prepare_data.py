@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 import polars as pl
@@ -8,6 +9,8 @@ import polars as pl
 class ModelData:
     team_ids: list[str]
     is_offseason: list[bool]
+    last_season: int
+    last_week_start: date
     matches: pl.DataFrame
 
 
@@ -68,7 +71,7 @@ def index_teams(matches: pl.DataFrame) -> tuple[pl.DataFrame, list[str]]:
     return matches, team_ids.to_list()
 
 
-def index_weeks(matches: pl.DataFrame) -> tuple[pl.DataFrame, list[bool]]:
+def index_weeks(matches: pl.DataFrame) -> tuple[pl.DataFrame, list[bool], int, date]:
     # Identify the Monday which starts the week of each match
     matches = matches.with_columns(week_start=pl.col("date").dt.truncate("1w"))
     weeks = (
@@ -88,7 +91,7 @@ def index_weeks(matches: pl.DataFrame) -> tuple[pl.DataFrame, list[bool]]:
     seasons = weeks["season"]
     is_offseason = (seasons[:-1] != seasons[1:]).to_list()
 
-    return matches, is_offseason
+    return matches, is_offseason, seasons[-1], weeks["week_start"][-1]
 
 
 def prepare_data(path: Path) -> ModelData:
@@ -97,11 +100,17 @@ def prepare_data(path: Path) -> ModelData:
     matches, team_ids = index_teams(matches)
 
     matches = matches.filter(pl.col("is_complete"))
-    matches, is_offseason = index_weeks(matches)
+    matches, is_offseason, last_season, last_week_start = index_weeks(matches)
 
     matches = matches.select(
         "week_idx", "home_idx", "away_idx", "is_neutral_site",
         "home_serves_total", "home_serve_points", "away_serves_total", "away_serve_points",
     )
 
-    return ModelData(team_ids=team_ids, is_offseason=is_offseason, matches=matches)
+    return ModelData(
+        team_ids=team_ids,
+        is_offseason=is_offseason,
+        last_season=last_season,
+        last_week_start=last_week_start,
+        matches=matches,
+    )
