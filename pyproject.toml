@@ -3,6 +3,7 @@ name = "volley-state-space"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "numpy>=2.5.5",
     "polars>=2.2.0",
     "pymc>=6.5.1",
     "pytensor>=3.4.1",
