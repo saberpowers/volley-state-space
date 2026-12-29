@@ -2,24 +2,26 @@
 title: A state-space model for volleyball side-out and serve-point rates
 ---
 
-## Observation model
+## State space model
 
-In week $t$, team $i$'s latent log-odds effects are $\theta_{it}+\delta_{it}$ in serve-receive and $\theta_{it}-\delta_{it}$ on serve. Let $p_{ij}$ be the probability that $i$ wins a rally on $j$'s serve. Then
+### Observation likelihood
+
+In week $t$, team $i$'s latent log-odds effects are $\theta_{it}+\delta_{it}$ in serve-receive and $\theta_{it}-\delta_{it}$ on serve. Let $p_{ij}$ be the probability that $j$ sides out when $i$ serves. Then
 
 $$
 \operatorname{logit}(p_{ij})
-= \mu + \theta_{it} - \theta_{jt} + \delta_{it}+\delta_{jt} + H_i h_i - H_j h_j.
+= \mu + \theta_{jt} - \theta_{it} + \delta_{it} + \delta_{jt} + H_j h_j - H_i h_i.
 $$
 
 Here $\mu$ is the baseline side-out log-odds and $H_i$ indicates whether $i$ hosts the match. Following [Glickman and Stern (2005)](https://doi.org/10.1137/1.9780898718386.ch5), each team has a time-invariant home advantage $h_i$.
 
-For each match and serving team $j$, let $n_{ij}$ count serves and $y_{ij}$ count side-outs by $i$, including service errors. The Bernoulli likelihood factor is
+For each match, let $n_{ij}$ count serves by $i$ against $j$ and $y_{ij}$ count side-outs by $j$ on those serves, including service errors. The Bernoulli likelihood factor is
 
 $$
 p_{ij}^{y_{ij}}(1-p_{ij})^{n_{ij}-y_{ij}}.
 $$
 
-## State model
+### State model
 
 Let $t_i$ be team $i$'s first week. A within-season transition ($k=w$) spans one calendar week, and a between-season transition ($k=b$) spans one offseason. For $x\in\{\theta,\delta\}$,
 
@@ -33,7 +35,7 @@ $$
 
 Conditional on the parameters, all initial states and innovations are independent.
 
-## Priors
+### Priors
 
 The priors are independent except where conditioning is shown. $\mathcal N^+$ denotes a normal distribution restricted to positive values.
 
@@ -44,4 +46,136 @@ $$
 \sigma_\theta &\sim \mathcal N^+(0,0.15^2), & \sigma_\delta\mid\sigma_\theta &\sim \mathcal N^+(0,\sigma_\theta^2/4), \\
 \rho_{x,w} &\sim \operatorname{Beta}(10,1), & \rho_{x,b} &\sim \operatorname{Beta}(2,2).
 \end{aligned}
+$$
+
+## Set outcome distribution
+
+Following [Ferrante and Fonseca (2014)](https://doi.org/10.1515/jqas-2013-0098), we model each set as a Markov chain with constant rally transition probabilities. Without loss of generality, assume team $i$ serves first. Let $n\in\{15,25\}$ denote the target score, $W$ the set winner, and $L$ the set length in rallies.
+
+We use column vectors throughout. Given $p_{ij}$ and $p_{ji}$, we represent the joint distribution of $W$ and $L$ by
+
+$$
+\vec{\pi}_\ell =
+\begin{pmatrix}
+\Pr(W=i,L=\ell)\\
+\Pr(W=j,L=\ell)
+\end{pmatrix}.
+$$
+
+The rally transition matrix $P$ encodes the probability of each team winning (spanning the columns) on each team's serve (spanning the rows, in the same order).
+
+$$
+P =
+\begin{pmatrix}
+1-p_{ij} & p_{ij} \\
+p_{ji} & 1-p_{ji}
+\end{pmatrix}.
+$$
+
+### Before deuce
+
+Let $f_r(a,b)$ denote the probability of reaching the score $(a,b)$ with team $r$ serving next. At a terminal score, $r$ denotes the set winner. Define the vector
+
+$$
+\vec f(a,b)=
+\begin{pmatrix}
+f_i(a,b)\\
+f_j(a,b)
+\end{pmatrix}.
+$$
+
+Initialize $\vec f(0,0)=(1,0)^\intercal$. If team $j$ serves first, use $\vec f(0,0)=(0,1)^\intercal$ instead.
+
+For $0\leq a,b<n$, excluding $(n-1,n-1)$, we compute recursively
+
+$$
+\big(f_i(a+1,b),f_j(a,b+1)\big)
+=
+\vec f(a,b)^\intercal P.
+$$
+
+For sets ending before deuce,
+
+$$
+\vec{\pi}_{n+k}^\intercal
+=\big(f_i(n,k),f_j(k,n)\big),
+\qquad k=0,\ldots,n-2.
+$$
+
+### Deuce
+
+Let $\vec f_{\mathrm d}=\vec f(n-1,n-1)$.
+
+From deuce, each pair of rallies either returns the set to deuce or determines the winner. Let $Q$ and $R$ be $2\times 2$ matrices with rows indexed by the team $s$ serving first in the pair and columns indexed by the team $r$ winning the second rally, both in the order $i,j$.
+
+Given that team $s$ serves first in the pair, $Q_{sr}$ is the probability that team $r$ wins only the second rally, returning the set to deuce, and $R_{sr}$ is the probability that team $r$ wins both rallies to win the set.
+
+$$
+\begin{aligned}
+Q &=
+P\begin{pmatrix}
+0 & p_{ij}\\
+p_{ji} & 0
+\end{pmatrix},\\
+R &=
+P\begin{pmatrix}
+1-p_{ij} & 0\\
+0 & 1-p_{ji}
+\end{pmatrix}.
+\end{aligned}
+$$
+
+The matrices multiplying $P$ on the right sum to $P$, so $Q+R=P^2$.
+
+For sets reaching deuce,
+
+$$
+\vec{\pi}_{2(n-1)+2k}^\intercal
+=\vec f_{\mathrm d}^\intercal Q^{k-1}R,
+\qquad k=1,2,\ldots.
+$$
+
+The remaining tail probability after $k$ pairs of rallies is
+
+$$
+\Pr\big(L>2(n-1)+2k\big)
+=\vec f_{\mathrm d}^\intercal Q^k\vec 1,
+$$
+
+where $\vec 1$ is a column vector of ones.
+
+### Derived quantities
+
+The marginal distribution of set length is
+
+$$
+\Pr(L=\ell)=\vec{\pi}_\ell^\intercal\vec 1.
+$$
+
+Summing the matrix geometric series gives the set winning probabilities
+
+$$
+\big(\Pr(W=i),\Pr(W=j)\big)
+=
+\sum_{\ell=n}^{2n-2}\vec{\pi}_\ell^\intercal
++\vec f_{\mathrm d}^\intercal(I-Q)^{-1}R
+$$
+
+and expected set length
+
+$$
+\mathbb E[L]
+=
+\sum_{\ell=n}^{2n-2}\ell \cdot \vec{\pi}_\ell^\intercal\vec 1
++\vec f_{\mathrm d}^\intercal\big((2n-2) \cdot I+2 \cdot (I-Q)^{-1}\big)\vec 1.
+$$
+
+The score differential $D$, from the perspective of team $i$, is determined by the winner and set length.
+
+$$
+D =
+\begin{cases}
+\max(2,2n-L) & W=i,\\
+-\max(2,2n-L) & W=j.
+\end{cases}
 $$
