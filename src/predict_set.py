@@ -6,6 +6,10 @@ def build_transition_matrix(
     home_sideout: np.ndarray,
     away_sideout: np.ndarray,
 ) -> np.ndarray:
+    # low-precision inputs can result in probabilities that sum > 1
+    home_sideout = np.asarray(home_sideout, dtype=np.float64)
+    away_sideout = np.asarray(away_sideout, dtype=np.float64)
+
     home_serve = np.stack((1 - away_sideout, away_sideout), axis=1)
     away_serve = np.stack((home_sideout, 1 - home_sideout), axis=1)
     return np.stack((home_serve, away_serve), axis=1)
@@ -78,7 +82,7 @@ def summarize_set(
         + expected_deuce_rallies
     )
 
-    joint_prob_by_margin = joint_prob_before_deuce.copy()   # corresponds to margin = 25, ..., 2
+    joint_prob_by_margin = joint_prob_before_deuce.copy()   # corresponds to margin = n, ..., 2
     # all wins after deuce correspond to margin = 2 (the last value in the margin dimension)
     joint_prob_by_margin[:, -1] += joint_prob_after_deuce.sum(axis=1) + tail_win_prob
     diffs = np.concatenate((np.arange(-n, -1), np.arange(2, n + 1)))
