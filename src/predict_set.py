@@ -31,13 +31,13 @@ def predict_before_deuce(
     home_win = f[:, n, : n - 1, 0]
     away_win = f[:, : n - 1, n, 1]
     joint_prob = np.stack((home_win, away_win), axis=-1)
-    deuce = f[:, n - 1, n - 1].copy()
-    return joint_prob, deuce
+    deuce_prob = f[:, n - 1, n - 1].copy()
+    return joint_prob, deuce_prob
 
 
 def predict_deuce(
     transition: np.ndarray,
-    deuce: np.ndarray,
+    deuce_prob: np.ndarray,
     max_deuce_pairs: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     identity = np.eye(2)
@@ -45,14 +45,14 @@ def predict_deuce(
     r = transition @ (transition * identity)
 
     joint_prob = np.empty((len(transition), max_deuce_pairs, 2))
-    remaining = deuce
+    remaining = deuce_prob
     for k in range(max_deuce_pairs):
         joint_prob[:, k] = np.vecmat(remaining, r)
         remaining = np.vecmat(remaining, q)
 
     fundamental = np.linalg.inv(identity - q)
     tail_win_prob = np.vecmat(remaining, fundamental @ r)
-    expected_deuce_rallies = 2 * np.vecmat(deuce, fundamental).sum(axis=1)
+    expected_deuce_rallies = 2 * np.vecmat(deuce_prob, fundamental).sum(axis=1)
     return joint_prob, tail_win_prob, expected_deuce_rallies
 
 
@@ -101,4 +101,32 @@ def summarize_set(
             "length": lengths,
             "score_differential": diffs,
         },
+    )
+
+
+def predict_set(
+    home_sideout: np.ndarray,
+    away_sideout: np.ndarray,
+    target_score: int,
+    is_home_serving_first: bool,
+    max_deuce_pairs: int = 15,
+) -> xr.Dataset:
+    transition = build_transition_matrix(home_sideout=home_sideout, away_sideout=away_sideout)
+    joint_prob_before_deuce, deuce_prob = predict_before_deuce(
+        transition=transition,
+        target_score=target_score,
+        is_home_serving_first=is_home_serving_first,
+    )
+    joint_prob_after_deuce, tail_win_prob, expected_deuce_rallies = predict_deuce(
+        transition=transition,
+        deuce_prob=deuce_prob,
+        max_deuce_pairs=max_deuce_pairs,
+    )
+
+    return summarize_set(
+        target_score=target_score,
+        joint_prob_before_deuce=joint_prob_before_deuce,
+        joint_prob_after_deuce=joint_prob_after_deuce,
+        tail_win_prob=tail_win_prob,
+        expected_deuce_rallies=expected_deuce_rallies,
     )
