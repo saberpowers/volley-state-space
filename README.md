@@ -38,10 +38,10 @@ To reproduce an MLV release, check out its Git tag and save the release's `match
 
 ```bash
 uv run python src/fit_model.py --input input/mlv/match.csv --output output/mlv/
-uv run python src/predict.py --input input/mlv/match.csv --output output/mlv/
+uv run python src/predict_match.py --input input/mlv/match.csv --output output/mlv/
 ```
 
-`fit_model.py` saves posterior samples in the output directory. `predict.py` reads those samples and the schedule in the input CSV, then writes both prediction files to the same output directory.
+`fit_model.py` saves posterior samples in the output directory. `predict_match.py` reads those samples and the schedule in the input CSV, then writes both prediction files to the same output directory.
 
 ## Using your own data
 
@@ -72,7 +72,7 @@ If your CSV is at `input/my_league/match.csv`, run these commands from the repos
 
 ```bash
 uv run python src/fit_model.py --input input/my_league/match.csv --output output/my_league/
-uv run python src/predict.py --input input/my_league/match.csv --output output/my_league/
+uv run python src/predict_match.py --input input/my_league/match.csv --output output/my_league/
 ```
 
 ## Model specification
