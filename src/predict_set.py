@@ -32,3 +32,24 @@ def predict_before_deuce(
     joint = np.stack((home_win, away_win), axis=-1)
     deuce = f[:, n - 1, n - 1].copy()
     return joint, deuce
+
+
+def predict_deuce(
+    transition: np.ndarray,
+    deuce: np.ndarray,
+    max_deuce_pairs: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    identity = np.eye(2)
+    q = transition @ (transition * (1 - identity))
+    r = transition @ (transition * identity)
+
+    joint = np.empty((len(transition), max_deuce_pairs, 2))
+    remaining = deuce
+    for k in range(max_deuce_pairs):
+        joint[:, k] = np.vecmat(remaining, r)
+        remaining = np.vecmat(remaining, q)
+
+    fundamental = np.linalg.inv(identity - q)
+    tail = np.vecmat(remaining, fundamental @ r)
+    expected_deuce_rallies = 2 * np.vecmat(deuce, fundamental).sum(axis=1)
+    return joint, tail, expected_deuce_rallies
