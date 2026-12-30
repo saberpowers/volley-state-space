@@ -48,9 +48,15 @@ $$
 \end{aligned}
 $$
 
+### Posterior prediction
+
+For each joint posterior draw, we simulate future trajectories of $\theta$ and $\delta$ from their values in the last fitted week according to the state model. For each upcoming match, we calculate $p_{ij}$ and $p_{ji}$ using the observation model and the team strengths for the week of the match. At neutral sites, $H_i=H_j=0$.
+
 ## Set outcome distribution
 
 Following [Ferrante and Fonseca (2014)](https://doi.org/10.1515/jqas-2013-0098), we model each set as a Markov chain with constant rally transition probabilities. Let $\mathrm{H}$ and $\mathrm{A}$ denote the home and away teams, respectively. Let $n\in\{15,25\}$ denote the target score, $W$ the set winner, and $L$ the set length in rallies.
+
+The set and match outcome distributions derived below are conditional on $p_{\mathrm{HA}}$ and $p_{\mathrm{AH}}$. We obtain posterior predictive probabilities and expectations by averaging the corresponding conditional probabilities and expectations across draws.
 
 We use column vectors throughout. Given $p_{\mathrm{HA}}$, $p_{\mathrm{AH}}$, and the initial server, we represent the joint distribution of $W$ and $L$ by
 
