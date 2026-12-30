@@ -8,6 +8,7 @@
 - In multiline Polars DataFrame chains, put the input on its own line and start each method on a new line with the dots aligned.
 - Prefix logical variables with `is_`.
 - In Quarto documents, keep each prose paragraph on one source line. Equations may span lines for readability.
+- In LaTeX, use column vectors (`\vec x`) and write row vectors as transposes (`\vec x^\intercal`).
 - Discuss design decisions in chat before implementation. Reserve Plan mode for larger architectural decisions.
 - Implement one agreed-upon increment at a time.
 - Verify each increment and report the results when presenting the diff for review.
