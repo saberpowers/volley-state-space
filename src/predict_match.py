@@ -1,6 +1,8 @@
 import numpy as np
 import xarray as xr
 
+from predict_set import build_set_prediction_row, predict_set
+
 
 SET_SEQUENCES_BY_SCORE = {
     "3-0": ("HHH",),
@@ -62,3 +64,36 @@ def build_match_prediction_row(match_prediction: xr.DataArray) -> dict[str, floa
         "prob_1_3": summary.sel(match_score="1-3").item(),
         "prob_0_3": summary.sel(match_score="0-3").item(),
     }
+
+
+def build_prediction_rows(
+    home_sideout: np.ndarray,
+    away_sideout: np.ndarray,
+) -> tuple[dict[str, float], list[dict[str, int | float]]]:
+    target_scores = (25, 15)
+    set_predictions = {
+        (target_score, initial_server): predict_set(
+            home_sideout=home_sideout,
+            away_sideout=away_sideout,
+            target_score=target_score,
+            is_home_serving_first=initial_server == "home",
+        )
+        for target_score in target_scores
+        for initial_server in ("home", "away")
+    }
+
+    match_prediction = predict_match(
+        win_prob_25_home_first=set_predictions[25, "home"]["win_probability"],
+        win_prob_25_away_first=set_predictions[25, "away"]["win_probability"],
+        win_prob_15_home_first=set_predictions[15, "home"]["win_probability"],
+        win_prob_15_away_first=set_predictions[15, "away"]["win_probability"],
+    )
+    set_rows = [
+        build_set_prediction_row(
+            target_score=target_score,
+            set_prediction_home_first=set_predictions[target_score, "home"],
+            set_prediction_away_first=set_predictions[target_score, "away"],
+        )
+        for target_score in target_scores
+    ]
+    return build_match_prediction_row(match_prediction), set_rows
