@@ -47,3 +47,18 @@ def predict_match(
         coords={"match_score": list(SET_SEQUENCES_BY_SCORE)},
         name="match_score_probability",
     )
+
+
+def build_match_prediction_row(match_prediction: xr.DataArray) -> dict[str, float]:
+    summary = match_prediction.mean("draw")
+
+    return {
+        "home_win_prob": summary.sel(match_score=["3-0", "3-1", "3-2"]).sum().item(),
+        "away_win_prob": summary.sel(match_score=["2-3", "1-3", "0-3"]).sum().item(),
+        "prob_3_0": summary.sel(match_score="3-0").item(),
+        "prob_3_1": summary.sel(match_score="3-1").item(),
+        "prob_3_2": summary.sel(match_score="3-2").item(),
+        "prob_2_3": summary.sel(match_score="2-3").item(),
+        "prob_1_3": summary.sel(match_score="1-3").item(),
+        "prob_0_3": summary.sel(match_score="0-3").item(),
+    }
