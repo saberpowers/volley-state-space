@@ -117,3 +117,22 @@ def prepare_data(path: Path) -> ModelData:
         last_week_start=last_week_start,
         matches=matches,
     )
+
+
+def prepare_schedule(
+    path: Path,
+    last_season: int,
+    last_week_start: date,
+) -> tuple[pl.DataFrame, list[bool]]:
+    matches = validate_matches(read_matches(path))
+    schedule = (
+        matches
+        .filter(~pl.col("is_complete"), pl.col("date") >= last_week_start)
+        .select("match_id", "season", "date", "home", "away", "is_neutral_site")
+        .sort("date", "match_id")
+    )
+
+    last_week = pl.DataFrame({"season": [last_season], "date": [last_week_start]})
+    calendar = last_week.vstack(schedule.select("season", "date"))
+    calendar, is_offseason, _, _ = index_weeks(calendar)
+    return schedule.with_columns(calendar["week_idx"][1:]), is_offseason

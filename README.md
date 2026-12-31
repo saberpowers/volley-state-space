@@ -8,11 +8,39 @@ A Bayesian state-space model for predicting volleyball match outcomes.
 
 Predictions for all upcoming matches are updated weekly and published as GitHub releases. Each release includes three CSV files.
 
-- **`match.csv`** — The match results and schedule used to fit the model and generate these predictions.
-- **`prediction_match.csv`** — The probability of each possible match score (3–0, 3–1, 3–2, 2–3, 1–3, 0–3), from the home team's perspective.
-- **`prediction_set.csv`** — Each team's expected number of points won and lost on serve and in serve-receive, for sets to 25 and 15.
+- `match.csv` — The match results and schedule used to fit the model and generate predictions.
+- `prediction_match.csv` — Match outcome predictions.
+- `prediction_set.csv` — Set outcome predictions.
 
-Set predictions assume a two-point margin of victory and an equal probability of either team serving first. Each set is considered in isolation.
+Both prediction files begin with the first six columns of [`match.csv`](#using-your-own-data) (`match_id`, `season`, `date`, `home`, `away`, `is_neutral_site`). All predictions are averaged across posterior draws.
+
+### Match predictions
+
+`prediction_match.csv` contains one row per upcoming match, sorted by `date` and `match_id`. Match scores are reported from the home team's perspective.
+
+| Column | Description |
+|---|---|
+| `home_win_prob` | Probability of a home win |
+| `away_win_prob` | Probability of an away win |
+| `prob_3_0` | Probability of a 3–0 result |
+| `prob_3_1` | Probability of a 3–1 result |
+| `prob_3_2` | Probability of a 3–2 result |
+| `prob_2_3` | Probability of a 2–3 result |
+| `prob_1_3` | Probability of a 1–3 result |
+| `prob_0_3` | Probability of a 0–3 result |
+
+### Set predictions
+
+`prediction_set.csv` contains two rows per upcoming match, sorted by `date`, `match_id`, and `target_score` (descending). Each set is considered in isolation, assuming a two-point margin of victory and an equal probability of either team serving first.
+
+| Column | Description |
+|---|---|
+| `target_score` | Target score (25 or 15) |
+| `home_win_prob` | Probability of a home team set win |
+| `away_win_prob` | Probability of an away team set win |
+| `expected_length` | Expected number of rallies |
+| `expected_score_differential` | Expected home points minus away points |
+| `expected_sideouts` | Expected total number of side-outs by both teams |
 
 ## Installation
 
