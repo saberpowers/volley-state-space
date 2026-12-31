@@ -1,8 +1,11 @@
+from datetime import date
 from pathlib import Path
 
 import numpy as np
 import polars as pl
 import xarray as xr
+
+from prepare_data import prepare_schedule
 
 
 def load_posterior(path: Path) -> xr.Dataset:
@@ -63,3 +66,27 @@ def calculate_sideout_probabilities(
     ).reset_coords(drop=True)
 
     return 1 / (1 + np.exp(-logits))
+
+
+def predict_sideouts(
+    match_path: Path,
+    posterior_path: Path,
+    rng: np.random.Generator,
+) -> tuple[pl.DataFrame, xr.Dataset]:
+    posterior = load_posterior(posterior_path)
+    schedule, is_offseason = prepare_schedule(
+        path=match_path,
+        last_season=int(posterior.attrs["last_season"]),
+        last_week_start=date.fromisoformat(posterior.attrs["last_week_start"]),
+    )
+    strengths = predict_strengths(
+        posterior=posterior,
+        is_offseason=is_offseason,
+        rng=rng,
+    )
+    sideout_probabilities = calculate_sideout_probabilities(
+        schedule=schedule,
+        posterior=posterior,
+        strengths=strengths,
+    )
+    return schedule.drop("week_idx"), sideout_probabilities
