@@ -65,11 +65,16 @@ Analogous commands should work for League One Volleyball (`lovb`) and Athletes U
 To reproduce an MLV release, check out its Git tag and save the release's `match.csv` as `input/mlv/match.csv`. From the repository root, run
 
 ```bash
-uv run python src/fit_model.py --input input/mlv/match.csv --output output/mlv/
-uv run python src/predict_match.py --input input/mlv/match.csv --output output/mlv/
+uv run python src/fit_model.py \
+    --matches input/mlv/match.csv \
+    --output output/mlv/
+uv run python src/predict.py \
+    --matches input/mlv/match.csv \
+    --posterior output/mlv/posterior.nc \
+    --output output/mlv/
 ```
 
-`fit_model.py` saves posterior samples in the output directory. `predict_match.py` reads those samples and the schedule in the input CSV, then writes both prediction files to the same output directory.
+`fit_model.py` saves posterior samples in `posterior.nc`. `predict.py` reads the schedule from `--matches` and the samples from `--posterior`, then writes both prediction files to the directory specified by `--output`.
 
 ## Using your own data
 
@@ -99,8 +104,13 @@ match_id,season,date,home,away,is_neutral_site,home_serves_total,home_serve_poin
 If your CSV is at `input/my_league/match.csv`, run these commands from the repository root.
 
 ```bash
-uv run python src/fit_model.py --input input/my_league/match.csv --output output/my_league/
-uv run python src/predict_match.py --input input/my_league/match.csv --output output/my_league/
+uv run python src/fit_model.py \
+    --matches input/my_league/match.csv \
+    --output output/my_league/
+uv run python src/predict.py \
+    --matches input/my_league/match.csv \
+    --posterior output/my_league/posterior.nc \
+    --output output/my_league/
 ```
 
 ## Model specification
