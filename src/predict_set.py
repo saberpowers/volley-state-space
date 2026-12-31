@@ -160,3 +160,28 @@ def predict_set(
         set_prediction=set_prediction,
     )
     return set_prediction
+
+
+def build_set_prediction_row(
+    target_score: int,
+    set_prediction_home_first: xr.Dataset,
+    set_prediction_away_first: xr.Dataset,
+) -> dict[str, int | float]:
+    variables = [
+        "win_probability",
+        "expected_length",
+        "expected_score_differential",
+        "expected_sideouts",
+    ]
+    summary = (
+        (set_prediction_home_first[variables] + set_prediction_away_first[variables]) / 2
+    ).mean("draw")
+
+    return {
+        "target_score": target_score,
+        "home_win_prob": summary["win_probability"].sel(winner="home").item(),
+        "away_win_prob": summary["win_probability"].sel(winner="away").item(),
+        "expected_length": summary["expected_length"].item(),
+        "expected_score_differential": summary["expected_score_differential"].item(),
+        "expected_sideouts": summary["expected_sideouts"].item(),
+    }
