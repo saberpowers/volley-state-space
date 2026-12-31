@@ -37,11 +37,11 @@ def save_posterior(result: xr.DataTree, data: ModelData, path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--matches", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
-    data = prepare_data(args.input)
+    data = prepare_data(args.matches)
     result = fit_model(data)
 
     args.output.mkdir(parents=True, exist_ok=True)
