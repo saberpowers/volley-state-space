@@ -90,6 +90,7 @@ def summarize_set(
         (joint_prob_by_margin[:, :, 1], joint_prob_by_margin[:, ::-1, 0]),
         axis=1
     )
+    expected_diff = diff_prob @ diffs
 
     return xr.Dataset(
         data_vars={
@@ -97,6 +98,7 @@ def summarize_set(
             "tail_win_probability": (("draw", "winner"), tail_win_prob),
             "win_probability": (("draw", "winner"), win_prob),
             "expected_length": ("draw", expected_length),
+            "expected_score_differential": ("draw", expected_diff),
             "length_probability": (("draw", "length"), length_prob),
             "score_differential_probability": (("draw", "score_differential"), diff_prob),
         },
