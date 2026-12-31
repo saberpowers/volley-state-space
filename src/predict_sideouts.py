@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import numpy as np
+import polars as pl
 import xarray as xr
 
 
@@ -34,3 +35,31 @@ def predict_strengths(
         weeks.append(xr.Dataset(week))
 
     return xr.concat(weeks, dim="week").transpose("draw", "team", "week")
+
+
+def calculate_sideout_probabilities(
+    schedule: pl.DataFrame,
+    posterior: xr.Dataset,
+    strengths: xr.Dataset,
+) -> xr.Dataset:
+    home_id = xr.DataArray(schedule["home"], dims="match_id")
+    away_id = xr.DataArray(schedule["away"], dims="match_id")
+    week_idx = xr.DataArray(schedule["week_idx"], dims="match_id")
+    is_neutral_site = xr.DataArray(schedule["is_neutral_site"], dims="match_id")
+
+    home = strengths.sel(team=home_id, week=week_idx)
+    away = strengths.sel(team=away_id, week=week_idx)
+    home_advantage = posterior["h"].sel(team=home_id).where(~is_neutral_site, 0)
+
+    baseline = posterior["mu"] + home["delta"] + away["delta"]
+    advantage = home["theta"] - away["theta"] + home_advantage
+
+    logits = xr.Dataset(
+        {
+            "home_sideout": baseline + advantage,
+            "away_sideout": baseline - advantage,
+        },
+        coords={"match_id": schedule["match_id"]},
+    ).reset_coords(drop=True)
+
+    return 1 / (1 + np.exp(-logits))
