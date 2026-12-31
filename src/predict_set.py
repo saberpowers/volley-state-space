@@ -110,6 +110,23 @@ def summarize_set(
     )
 
 
+def calculate_expected_sideouts(
+    home_sideout: np.ndarray,
+    away_sideout: np.ndarray,
+    is_home_serving_first: bool,
+    set_prediction: xr.Dataset,
+) -> xr.DataArray:
+    expected_length = set_prediction["expected_length"]
+    expected_diff = set_prediction["expected_score_differential"]
+    home_win_prob = set_prediction["win_probability"].sel(winner="home", drop=True)
+
+    expected_home_points = (expected_length + expected_diff) / 2
+    expected_home_serves = expected_home_points + int(is_home_serving_first) - home_win_prob
+    expected_away_serves = expected_length - expected_home_serves
+
+    return expected_home_serves * away_sideout + expected_away_serves * home_sideout
+
+
 def predict_set(
     home_sideout: np.ndarray,
     away_sideout: np.ndarray,
@@ -129,10 +146,17 @@ def predict_set(
         max_deuce_pairs=max_deuce_pairs,
     )
 
-    return summarize_set(
+    set_prediction = summarize_set(
         target_score=target_score,
         joint_prob_before_deuce=joint_prob_before_deuce,
         joint_prob_after_deuce=joint_prob_after_deuce,
         tail_win_prob=tail_win_prob,
         expected_deuce_rallies=expected_deuce_rallies,
     )
+    set_prediction["expected_sideouts"] = calculate_expected_sideouts(
+        home_sideout=home_sideout,
+        away_sideout=away_sideout,
+        is_home_serving_first=is_home_serving_first,
+        set_prediction=set_prediction,
+    )
+    return set_prediction
